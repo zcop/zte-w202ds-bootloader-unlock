@@ -14,6 +14,11 @@ Scope: ZTE W202DS (`P720P01`, product `CN_P720P01`), Unisoc **UMS9620-AB**,
 A/B, Android 13, firmware `TP1A.220624.014` / `20260709.232156`, active slot
 `_b`, LK build `2026-07-09-23:28:18_LOCAL`.
 
+> The *method* is slot-agnostic, but every offset, hash, and patch byte in this
+> document is slot-B-specific. For slot A or another build, use the
+> [porting procedure](porting-magic64-carrier.md) to derive the target image's
+> load base and lock-function offset. Do not reuse the constants below.
+
 > **This is an AP-side unlock only.** It changes the LK lock verdict seen by
 > Android/AVB. It does **not** change the TEE/secure-world state or create a
 > valid `miscdata` unlock token. `ro.boot.verifiedbootstate` is `orange`, not
@@ -69,9 +74,13 @@ carrier that now persists.
   applicable. No backup means no rollback.
 - **Build-specific.** The B2/LK file offset and the `0xB50629B4` target are for
   this W202DS build and slot B. Do not reuse them on `uboot_a`, another
-  firmware, or another SoC.
+  firmware, or another SoC. The repeatable rule is
+  `payload_base + (lock_function_file_offset - 0x200)`; derive both terms from
+  the target SPL/LK. See the [porting procedure](porting-magic64-carrier.md).
 - **A/B:** only `uboot_b` is patched. Do not switch to slot A and expect the
-  same result; `uboot_a` is a different build and was not patched.
+  same result; `uboot_a` is a different build and was not patched. To support
+  slot A, build a separate A-specific carrier with the
+  [porting procedure](porting-magic64-carrier.md).
 - **The stock SPL remains in flash.** The unlock depends on the carrier
   applying the patch at every boot. Do not replace `uboot_b` with stock and
   expect the unlock to remain.

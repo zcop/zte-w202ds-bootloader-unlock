@@ -14,6 +14,11 @@ carrier, the flashing script, and the recovery path used on the test device.
 > (`P720P01` / `CN_P720P01`, UMS9620-AB, Android 13) and to the tested build
 > and slot B. The addresses and offsets below come from that exact build.
 > Do not use them on another model, build, or slot.
+>
+> The *method* is slot-agnostic: the same procedure can be ported to another
+> build or to slot A by deriving that image's load base and lock-function
+> offset. The constants are not portable. See the
+> **[porting procedure](docs/porting-magic64-carrier.md)**.
 
 ---
 
@@ -28,10 +33,14 @@ Read the plain-language guide **before** running anything:
   reasoning, offsets, hashes, and evidence.
 - **[Device result](analysis/r44-magic-b500-result-2026-10-21.md)** — the
   readbacks and three-boot persistence test.
+- **[Porting procedure](docs/porting-magic64-carrier.md)** — how to apply the
+  method to another build or slot by deriving the load base and patch site.
+  This is a method, not a verified recipe.
 - **[Public issue update](reports/public-update-2026-10-21.md)** — the
   short report posted to the upstream issue.
 
-If you only read one file, read the guide.
+If you only read one file, read the guide. If your device is not this exact
+build and slot, read the porting procedure before touching anything.
 
 ---
 
@@ -41,6 +50,7 @@ If you only read one file, read the guide.
 |---|---|
 | `docs/persistent-unlock-W202DS-guide.md` | Human step-by-step guide. Start here. |
 | `docs/persistent-unlock-W202DS.md` | Canonical technical procedure. |
+| `docs/porting-magic64-carrier.md` | Slot/build porting method and offset-discovery checklist. |
 | `docs/unlock-bootloader-W202DS.md` | Older tethered-unlock research (historical). |
 | `analysis/patch-lk-verdict-stub.py` | Builds the B2 reference LK from the stock LK. |
 | `work/w202ds/persistent/uboot_b-unlock.bin` | B2 reference LK (patched verdict). |
@@ -146,6 +156,8 @@ c37d0a4c63ff5d1f9ce1782838435c2c0437224ec4731deb3e5a3242909174b0
 - **Slot B and build specific.** The procedure assumes `ro.boot.slot_suffix=_b`
   and fingerprint
   `zte/CN_P720P01/P720P01:13/TP1A.220624.014/20260709.232156:user/release-keys`.
+  Slot A is not impossible; it needs an A-specific carrier built with the
+  [porting procedure](docs/porting-magic64-carrier.md).
 - **An OTA can undo it.** A firmware update can overwrite `uboot_b` and
   re-lock the device.
 - **No Magisk here.** This repository does not write `boot` or `init_boot`.

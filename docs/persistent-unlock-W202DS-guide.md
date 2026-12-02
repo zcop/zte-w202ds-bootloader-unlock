@@ -22,6 +22,11 @@ Play Integrity. Banking, DRM and some Google checks may still fail. See
 > are tied to this exact firmware and slot B. Do not use them on `uboot_a`,
 > another firmware, or another model. If you are unsure, stop and compare the
 > hashes in this guide with your files.
+>
+> The method itself is slot-agnostic. To apply it to slot A or another build,
+> use the [porting procedure](porting-magic64-carrier.md) to derive that
+> image's load base and lock-function offset. Do not reuse this guide's
+> constants.
 
 > **Flash gate:** do not write to the tablet until the carrier hash is
 > `c37d0a4c…74b0` and the offline verifier says **ALL 28 CHECKS PASS**. If
@@ -129,8 +134,11 @@ zte/CN_P720P01/P720P01:13/TP1A.220624.014/20260709.232156:user/release-keys
 _b
 ```
 
-If the slot is `_a`, **stop**. This guide only works on slot B. The lock and
-boot-state values are explained in the next table.
+If the slot is `_a`, **stop following this fixed recipe**. This guide's
+artifacts, hashes, and offsets are for slot B. The method can be applied to
+slot A, but only after building an A-specific carrier with the
+[porting procedure](porting-magic64-carrier.md). Do not reuse B's offsets on
+`uboot_a`. The lock and boot-state values are explained in the next table.
 
 ### Which state is the tablet in?
 
@@ -617,7 +625,11 @@ change the TEE or secure-world state. Expect `orange`, not `green`.
 
 **It is build-specific.** The `0xB50629B4` address, the 16-byte LK offset, and
 slot B are for this exact W202DS firmware. Do not reuse them on `uboot_a`, a
-different firmware, or a different SoC.
+different firmware, or a different SoC. The *method* is portable: derive the
+payload load base from the SPL, find the lock-verdict function in the target
+LK, and compute `payload_base + (function_file_offset - 0x200)`. See the
+[porting procedure](porting-magic64-carrier.md). Slot A is not impossible; it
+just needs its own verified artifacts.
 
 **An OTA can remove it.** If an update overwrites `uboot_b`, the tablet is
 locked again. Re-check the hashes and props after any update.
@@ -697,6 +709,8 @@ You do not need to understand the disassembly to follow this guide. Just use
 ## Appendix D — Source documents
 
 - `docs/persistent-unlock-W202DS.md` — the full technical procedure and evidence.
+- `docs/porting-magic64-carrier.md` — how to derive the load base and patch
+  site for another build or slot.
 - `analysis/r44-magic-b500-result-2026-10-21.md` — device test result.
 - `analysis/r42-magic64-base-fix-2026-10-21.md` — load-address correction.
 - `work/w202ds/persistent-magic-b500/verify-magic64-b500.log` — 28/28 offline checks.
