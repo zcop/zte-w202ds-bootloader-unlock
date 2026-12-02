@@ -57,6 +57,7 @@ build and slot, read the porting procedure before touching anything.
 | `work/w202ds/persistent-magic/magic64` | Adds the small post-verification loader. |
 | `work/w202ds/persistent-magic/difftool` | Injects the B2 runtime patch at `0xB5000000`. |
 | `work/w202ds/persistent-magic-b500/uboot_b-magic64-b500.bin` | Final verified carrier. |
+| `tools/porting/build-magic64-carrier.py` | Generic slot/build carrier builder and verifier. |
 | `work/w202ds/persistent-magic-b500/verify-magic64-b500.py` | 28-check offline verifier. |
 | `work/w202ds/stage2b-run/magic-b500-run.sh` | Flash, read back, reboot, and check props. |
 | `work/w202ds/stage2b-run/magic-b500-recover.sh` | Return to the tethered state (erases `splloader`). |

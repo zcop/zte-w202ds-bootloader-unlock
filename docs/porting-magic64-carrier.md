@@ -187,6 +187,22 @@ Trim the stock LK to its real end, then run `magic64` and `difftool`:
 ./difftool uboot_slot-unlock.bin patched.bin PAYLOAD_BASE uboot_slot-magic64.bin
 ```
 
+Or let the generic builder do the same steps and verify the result:
+
+```sh
+python3 tools/porting/build-magic64-carrier.py \
+  --stock-lk /path/to/uboot_slot.bin \
+  --payload-base 0xXXXXXXXX \
+  --lock-offset 0xXXXXX \
+  --stock-hex <stock bytes at lock-offset> \
+  --patch-hex <replacement bytes> \
+  --out-dir /tmp/uboot-slot-carrier
+```
+
+The script uses the same `magic64` and `difftool` binaries, and refuses to
+finish unless the carrier still has the stock payload, header hash, and
+certificate, and its patch entry matches the computed runtime address.
+
 Check the output:
 
 - patch entry address equals `PATCH_VA`

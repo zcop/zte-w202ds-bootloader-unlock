@@ -2,6 +2,10 @@
 # -*- coding: utf-8 -*-
 """patch-lk-verdict-stub.py — build the r28 "verdict stub" LK image (W202DS, ums9620).
 
+This checked reproducer is W202DS slot-B specific. For another build or slot,
+use tools/porting/build-magic64-carrier.py with the target image's own load base
+and lock-function offset.
+
 Input : stock `uboot_b.bin` (5 MiB, DHTB container, slot B)
 Output: same image with `get_lock_status()` forced to return 1
 
